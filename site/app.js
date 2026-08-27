@@ -47,6 +47,7 @@
     claimWages: "0xca1c7238",
     raid: "0xa7db742f",
     sweep: "0x35faa416",
+    deposit: "0xb6b55f25",
     sweepable: "0xfc5d38c5",
     collector: "0x913e77ad",
     splitLoot: "0x3e78ea7a",

@@ -28,7 +28,7 @@ let html = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
 
 // The standalone file is one page; the dashboard needs a real host to reach a
 // wallet, so point those links at the mechanism section instead of a dead file.
-html = html.replace(/href="app\.html"/g, 'href="#raid"');
+html = html.replace(/href="\/app"/g, 'href="#raid"');
 html = html.replace(/>Open the Strongbox</g, ">See the mechanism<");
 
 const seen = new Map();
