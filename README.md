@@ -64,6 +64,29 @@ verteidigt zusätzlich: rein und raus kostet 4 %, mehr als jede realistische Aus
 seinen aufgelaufenen, noch nicht abgeholten Lohn — und der ist dann nicht mehr als Lohn
 reserviert, fällt also in den Tresor. Genau wie der Sheriff's Cut.
 
+### Fees über die Dev-Wallet weiterleiten (der gewählte Weg)
+
+W bleibt Fee-Empfänger und ein Bot schiebt die Beute laufend in den Vault:
+`node scripts/forwarder.js`, konfiguriert über Umgebungsvariablen. Vorschlag für die
+Kadenz: beim Launch alle 60 Sekunden, später alle 30 Minuten — und **immer mit einer
+Betragsuntergrenze** (`MIN_FORWARD`), sonst verbrennst du Gas für Staub.
+
+**Der Bot muss `deposit()` aufrufen, nicht `transfer()`.** Ein simpler ERC20-Transfer an
+die Vault-Adresse landet zu 100 % im Tresor und **der Lohntopf bekommt nie etwas** — das
+Lohn-Feature wäre damit still tot. `deposit()` wendet den 20/80-Split korrekt an. Beides
+ist als Test festgehalten („shows why a plain transfer is the wrong way to forward").
+`deposit()` hat keinen Cooldown und zahlt keine Belohnung, kann also beliebig oft laufen,
+und rührt das tägliche Raid-Fenster nicht an.
+
+**Der Preis dieses Wegs, damit du ihn kennst:** Der Bot braucht den Key von W, und W darf
+`transferCreatorFeeRecipient` aufrufen. Wer den Server kompromittiert, kann also nicht nur
+die gerade aufgelaufenen Fees mitnehmen, sondern den Fee-Empfänger dauerhaft umbiegen und
+damit alle künftigen Einnahmen. Das ist der teuerste Key im Aufbau — eigener, abgesicherter
+Server, sonst nichts drauf.
+
+Wenn Pons einen Contract als Empfänger akzeptiert, ist der direkte Weg strikt besser: keine
+laufenden Kosten, kein Key auf einem Server, und `raid()` kann von jedem aufgerufen werden.
+
 ### Falls Pons keinen Contract als Fee-Empfänger akzeptiert
 
 Dann muss die Tax zuerst in einer Wallet landen. Der naheliegende Weg — „die Dev-Wallet
@@ -146,6 +169,8 @@ site/app.html + app.js       — Vault-Dashboard + Claim-Interface (Wallet-Anbin
 site/art/                    — Grafiken, fürs Web optimiert (Originale in art/originals/)
 scripts/serve.js             — statischer Server: `node scripts/serve.js` → localhost:4173
 scripts/new-wallet.js        — Wallets lokal erzeugen (selbst im eigenen Terminal starten)
+scripts/forwarder.js         — Bot: Fees von Pons holen und per deposit() in den Vault
+scripts/build-standalone.js  — Einzeldatei-Version der Seite mit eingebetteten Bildern
 ART.md                       — Bild-Prompts + was wo eingebaut ist
 ```
 

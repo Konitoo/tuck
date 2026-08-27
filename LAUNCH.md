@@ -36,9 +36,40 @@ Neu bauen nach Änderungen:
 node scripts/build-standalone.js
 ```
 
-### Richtig: Cloudflare Pages (kostenlos, eigene Domain, 10 Minuten)
+### Richtig: GitHub + Vercel (der entspannteste Weg)
 
-Das ist der Weg für die echte Seite, weil dort auch `app.html` mit Wallet funktioniert.
+Das Repo ist **fertig vorbereitet** — `git init` gemacht, `.gitignore` gesetzt,
+`vercel.json` konfiguriert, erster Commit liegt. 26 Dateien, 2,1 MB, ohne node_modules
+und ohne die 15 MB Originalbilder. Ein Secret-Scan lief vorher, es sind keine Keys drin.
+
+Dir fehlen genau drei Schritte:
+
+```bash
+# 1. Leeres Repo auf github.com/new anlegen (Name z.B. "tuck"), dann:
+git remote add origin https://github.com/DEINNAME/tuck.git
+git push -u origin main
+```
+
+2. Auf [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → das Repo
+   auswählen → Deploy. Die `vercel.json` sagt Vercel schon alles: keine Dependencies
+   installieren, nicht bauen, `site/` ausliefern. Nach ~20 Sekunden hast du eine
+   `*.vercel.app`-URL.
+3. In Vercel → Project → Settings → **Domains** deine Domain eintragen, dann beim
+   Registrar die zwei DNS-Einträge setzen, die Vercel dir anzeigt. HTTPS macht Vercel selbst.
+
+Ab dann deployt jeder `git push` automatisch neu — Adressen eintragen, pushen, fertig.
+
+**Öffentlich oder privat?** Nimm öffentlich. Bei einem Memecoin ist der lesbare Contract
+das ganze Vertrauensargument, und du kannst im Anti-Rug-Thread direkt aufs Repo verlinken.
+Im Repo liegt allerdings auch diese Datei mit den fertigen Twitter-Texten — wenn dich das
+stört, verschieb `LAUNCH.md` vor dem Push aus dem Ordner.
+
+### Alternative: Cloudflare Pages
+
+Falls du lieber alles bei Cloudflare hast (Domain und Hosting an einem Ort):
+**Build → Compute → Workers & Pages → Create application → Pages → Upload assets**,
+dann den *Inhalt* von `site/` hochladen. Pages ist 2026 in Workers aufgegangen, deshalb
+sitzt es unter „Compute" und nicht mehr als eigener Menüpunkt.
 
 1. Domain kaufen — Verfügbarkeit geprüft am 27.08.2026 per RDAP:
 
