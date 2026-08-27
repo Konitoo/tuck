@@ -1,0 +1,21 @@
+# deps & build output
+node_modules/
+artifacts/
+cache/
+typechain-types/
+build/
+
+# 15 MB Originalbilder — gehören nicht ins Repo, liegen lokal
+site/art/originals/
+
+# niemals committen
+.env
+.env.*
+*.key
+secrets.json
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

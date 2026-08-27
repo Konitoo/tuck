@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$TUCK — Friar Tuck's Strongbox</title>
+<meta name="description" content="The monk who holds the loot. A 2% tax that buys tokenized stocks, a strongbox nobody can open, and a raid you have to earn.">
+<meta property="og:title" content="$TUCK — Friar Tuck's Strongbox">
+<meta property="og:description" content="Every trade fills the strongbox. Leave before 2066 and the Sheriff takes his cut.">
+<meta property="og:image" content="art/og-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="art/og-banner.jpg">
+<link rel="icon" href="art/logo-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f0a; --bg2:#0d140c; --panel:#121b10; --panel2:#18240f;
+  --ink:#eef4e6; --dim:#93a68e; --faint:#5d6b58;
+  --gold:#e8b84b; --gold-dim:#9a7c2e;
+  --green:#7ede6a; --blood:#b8433a; --line:#26331f;
+  --shadow:0 18px 50px -20px rgba(0,0,0,.9);
+  --serif:"Cinzel",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,"Segoe UI",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 700px at 78% -12%, #1b2a10 0%, transparent 58%),
+    radial-gradient(900px 600px at 8% 108%, #14200f 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink); font-family:var(--sans); line-height:1.65;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+/* aged-woodgrain texture, barely there */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:url("art/texture.jpg") repeat;background-size:520px;
+  opacity:.5;mix-blend-mode:overlay}
+body > *{position:relative;z-index:1}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.5rem}
+section{padding:clamp(3.5rem,8vw,6rem) 0;position:relative}
+h1,h2,h3,.num{font-family:var(--serif)}
+.eyebrow{font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--gold-dim);margin-bottom:.9rem}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin-bottom:.6rem;letter-spacing:.01em}
+.lede{color:var(--dim);font-size:1.05rem;max-width:56ch;margin-bottom:2.5rem}
+
+/* ── nav ── */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(10,15,10,.82);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:1.5rem;height:62px}
+.brand{font-family:var(--serif);font-weight:900;font-size:1.15rem;color:var(--gold);
+  letter-spacing:.04em;display:flex;align-items:center;gap:.6rem}
+.brand .sigil{width:26px;height:26px;flex:none}
+nav .links{margin-left:auto;display:flex;gap:1.6rem;font-size:.87rem}
+nav a{color:var(--dim);text-decoration:none;transition:color .18s}
+nav a:hover{color:var(--gold)}
+nav a.nav-cta{color:var(--gold);border:1px solid var(--gold-dim);border-radius:8px;
+  padding:.32rem .8rem;margin:-.32rem 0 -.32rem .4rem;font-weight:600;transition:background .18s}
+nav a.nav-cta:hover{background:rgba(232,184,75,.12)}
+@media(max-width:720px){nav .links{display:none}}
+
+/* ── hero ── */
+.hero{padding-top:clamp(3rem,7vw,5.5rem);padding-bottom:clamp(2rem,5vw,3rem)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:2.5rem}}
+h1{font-size:clamp(2.6rem,7.5vw,4.6rem);line-height:1.02;letter-spacing:-.01em;margin-bottom:1.1rem}
+h1 .tick{color:var(--gold);display:block;font-size:.42em;letter-spacing:.32em;
+  margin-bottom:.7rem;font-weight:700}
+.hero p.tag{font-size:1.2rem;color:var(--dim);max-width:44ch;margin-bottom:2rem}
+.hero p.tag em{color:var(--ink);font-style:italic}
+.cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.5rem;border-radius:10px;
+  font-weight:600;font-size:.95rem;text-decoration:none;border:1px solid transparent;
+  transition:transform .16s,box-shadow .16s,background .16s;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:linear-gradient(180deg,var(--gold),#c99a2e);color:#1a1405;
+  box-shadow:0 8px 24px -10px rgba(232,184,75,.7)}
+.btn-primary:hover{box-shadow:0 12px 30px -10px rgba(232,184,75,.9)}
+.btn-ghost{border-color:var(--line);color:var(--dim);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{color:var(--ink);border-color:var(--gold-dim)}
+
+/* strongbox art */
+.box-art{position:relative;aspect-ratio:1;display:grid;place-items:center}
+.box-art::after{content:"";position:absolute;inset:12% 8% 4%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,rgba(232,184,75,.16),transparent 68%);
+  filter:blur(28px);z-index:0;pointer-events:none}
+.box-art img{position:relative;z-index:1;width:100%;height:auto;max-width:400px;
+  filter:drop-shadow(0 26px 44px rgba(0,0,0,.72));animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@media(prefers-reduced-motion:reduce){.box-art img{animation:none}}
+
+/* ── stat strip ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:3rem}
+.stat{background:var(--panel);padding:1.15rem 1.3rem}
+.stat b{display:block;font-family:var(--sans);font-size:.68rem;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold-dim);margin-bottom:.35rem}
+.stat .num{font-size:1.5rem;color:var(--ink);line-height:1.2;font-weight:700}
+.stat small{color:var(--faint);font-size:.76rem;display:block;margin-top:.15rem}
+
+/* ── cards ── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.1rem}
+.card{background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);
+  border-radius:14px;padding:1.5rem;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);opacity:.55}
+.card h3{font-size:1.12rem;margin-bottom:.5rem;color:var(--gold)}
+.card p{color:var(--dim);font-size:.94rem}
+.card .rune{display:flex;align-items:center;gap:.75rem;font-family:var(--serif);
+  font-size:.9rem;font-weight:700;letter-spacing:.2em;color:var(--gold-dim);
+  margin-bottom:.85rem}
+.card .rune::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,var(--gold-dim),transparent);opacity:.45}
+
+/* ── interactive shell ── */
+.lab{background:linear-gradient(165deg,var(--panel),#0c130b);border:1px solid var(--line);
+  border-radius:18px;padding:clamp(1.4rem,3vw,2.2rem);box-shadow:var(--shadow)}
+.lab-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  flex-wrap:wrap;margin-bottom:1.6rem}
+.lab-head h3{font-size:1.3rem}
+.badge{font-family:var(--sans);font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold);border:1px solid var(--gold-dim);border-radius:999px;padding:.25rem .7rem}
+.ctrl{margin-bottom:1.4rem}
+.ctrl label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:.83rem;color:var(--dim);margin-bottom:.5rem;gap:1rem}
+.ctrl label .v{font-family:var(--serif);font-size:1.05rem;color:var(--gold);font-weight:700}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold-dim) var(--pct,50%),#24301d var(--pct,50%));
+  outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#f6d989,var(--gold) 55%,#8a6a1c);
+  border:2px solid #0a0f0a;box-shadow:0 3px 10px rgba(0,0,0,.6);cursor:grab}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;border:2px solid #0a0f0a;
+  background:radial-gradient(circle at 34% 30%,#f6d989,var(--gold) 55%,#8a6a1c);cursor:grab}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:.4rem}
+.readout div{background:#0e160c;padding:.95rem 1.1rem}
+.readout b{display:block;font-family:var(--sans);font-size:.65rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:.3rem;font-weight:600}
+.readout .num{font-size:1.35rem;font-weight:700}
+.keep{color:var(--green)} .lose{color:var(--blood)} .gold{color:var(--gold)}
+
+/* flow split */
+.flow{display:flex;flex-direction:column;gap:1rem}
+.flow-row{display:grid;grid-template-columns:190px 1fr 54px;gap:1.1rem;align-items:center}
+@media(max-width:620px){.flow-row{grid-template-columns:1fr 48px;gap:.5rem 1rem}
+  .flow-label{grid-column:1/-1}}
+.flow-label{font-family:var(--serif);font-size:1.02rem;color:var(--ink);line-height:1.3}
+.flow-label small{display:block;font-family:var(--sans);font-size:.76rem;color:var(--faint);
+  font-weight:400;margin-top:.1rem}
+.flow-bar{height:26px;border-radius:7px;background:#0e160c;border:1px solid var(--line);
+  overflow:hidden;display:block}
+.flow-bar i{display:block;height:100%;border-radius:6px;
+  animation:grow 1.1s cubic-bezier(.3,0,.2,1) both}
+@keyframes grow{from{width:0 !important}}
+@media(prefers-reduced-motion:reduce){.flow-bar i{animation:none}}
+.flow-pct{font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--gold);text-align:right}
+
+/* split bar */
+.bar{height:32px;border-radius:8px;overflow:hidden;display:flex;margin-top:1.3rem;
+  border:1px solid var(--line);background:#0e160c}
+.bar span{display:grid;place-items:center;font-size:.74rem;font-weight:600;
+  transition:width .35s cubic-bezier(.4,0,.2,1);white-space:nowrap;overflow:hidden}
+.bar .b-keep{background:linear-gradient(180deg,#2f6b28,#1f4a1b);color:#d9f5cf}
+.bar .b-lose{background:linear-gradient(180deg,#6b2a24,#481915);color:#f5cfcb}
+
+/* ── raid dial ── */
+.dial-wrap{display:grid;grid-template-columns:290px 1fr;gap:2.2rem;align-items:center}
+@media(max-width:760px){.dial-wrap{grid-template-columns:1fr}}
+.dial{width:100%;max-width:290px;margin:0 auto;display:block}
+.dial .hand{transition:transform .12s linear;transform-origin:150px 150px}
+.window-list{display:flex;flex-direction:column;gap:.65rem}
+.wrow{display:flex;align-items:center;gap:.85rem;padding:.75rem .95rem;border-radius:10px;
+  border:1px solid var(--line);background:#0e160c;transition:border-color .2s,background .2s}
+.wrow.on{border-color:var(--gold);background:rgba(232,184,75,.09)}
+.wrow .rank{width:46px;height:46px;flex:none;filter:grayscale(.65) brightness(.72);
+  transition:filter .25s,transform .25s}
+.wrow.on .rank{filter:none;transform:scale(1.06)}
+.wrow .txt{font-size:.9rem}
+.wrow .txt b{display:block;font-family:var(--serif);color:var(--ink);font-size:1rem}
+.wrow .txt small{color:var(--faint);font-size:.79rem}
+.wrow .share{margin-left:auto;font-family:var(--serif);font-weight:700;color:var(--gold);font-size:1.05rem}
+
+/* ── countdown ── */
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:520px}
+.clock div{background:var(--panel);padding:1rem .6rem;text-align:center}
+.clock .num{font-size:clamp(1.3rem,4vw,1.9rem);font-weight:700;color:var(--gold);
+  font-variant-numeric:tabular-nums}
+.clock b{display:block;font-family:var(--sans);font-size:.62rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--faint);margin-top:.2rem;font-weight:600}
+
+/* ── misc ── */
+.quote{border-left:3px solid var(--gold-dim);padding:.5rem 0 .5rem 1.4rem;margin:2.5rem 0;
+  font-family:var(--serif);font-size:1.25rem;color:var(--dim);font-style:italic}
+.facts{display:grid;gap:.7rem;margin-top:1.5rem}
+.fact{display:flex;gap:.9rem;align-items:flex-start;font-size:.95rem;color:var(--dim)}
+.fact .tickmark{color:var(--gold-dim);flex:none;font-weight:700;font-size:.9rem;
+  line-height:1.75}
+.addr{font-family:ui-monospace,Consolas,monospace;font-size:.83rem;background:#0e160c;
+  border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem;margin-top:1.8rem;
+  color:var(--dim);overflow-x:auto}
+.addr div{display:flex;gap:.8rem;padding:.22rem 0;white-space:nowrap}
+.addr span{color:var(--faint);min-width:120px;display:inline-block}
+.pending{color:var(--gold-dim)}
+footer{border-top:1px solid var(--line);padding:2.5rem 0 3.5rem;color:var(--faint);font-size:.82rem}
+footer p{max-width:70ch}
+footer a{color:var(--dim)}
+.demo-note{font-size:.78rem;color:var(--faint);margin-top:1rem;font-style:italic}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <img class="sigil" src="art/logo-512.png" alt="" width="30" height="30">
+      $TUCK
+    </a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#raid">The Raid</a>
+      <a href="#sheriff">The Sheriff</a>
+      <a href="#facts">Contract</a>
+      <a href="app.html" class="nav-cta">Open the Strongbox</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <h1><span class="tick">$TUCK</span>Friar Tuck's Strongbox</h1>
+      <p class="tag">The monk who holds the loot. A <em>2% tax on every trade</em> buys tokenized stock: a fifth is paid out to those who hold, the rest is locked in a box nobody owns — not even us.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="app.html">Open the Strongbox</a>
+        <a class="btn btn-ghost" href="#raid">See the mechanism</a>
+      </div>
+    </div>
+
+    <div class="box-art">
+      <img src="art/hero.png" alt="Friar Tuck sitting on his strongbox, longbow in hand, coins raining down"
+           width="700" height="700" fetchpriority="high">
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>Supply</b><div class="num">1,000,000,000</div><small>minted once by Pons · never more</small></div>
+      <div class="stat"><b>Trade tax</b><div class="num">2.00%</div><small>80% locked away · 20% paid out</small></div>
+      <div class="stat"><b>Team allocation</b><div class="num">0%</div><small>no owner, no mint, no pause</small></div>
+      <div class="stat"><b>Sheriff sleeps</b><div class="num" id="yearsLeft">—</div><small>years until the cut ends</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW ══ -->
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">The mechanism</div>
+    <h2>Every trade robs the rich a little</h2>
+    <p class="lede">Pons pays a launch's creator fees in whatever the token trades against. Pair $TUCK against a tokenized stock and the tax arrives <em>as that stock</em>. We point it at a vault instead of a wallet.</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="rune">I</span>
+        <h3>The tax becomes stock</h3>
+        <p>2% of every buy and sell is paid out in the pairing asset — a tokenized S&amp;P 500 share. No swap, no slippage, no oracle. It simply arrives.</p>
+      </div>
+      <div class="card">
+        <span class="rune">II</span>
+        <h3>The strongbox has no key</h3>
+        <p>The vault has no owner, no admin, no rescue function. The only way anything leaves is a holder claiming their own share.</p>
+      </div>
+      <div class="card">
+        <span class="rune">III</span>
+        <h3>Wages for holding</h3>
+        <p>A fifth of every haul is paid to the muster roll — drawn with one click, nothing burned, your stack untouched. Hold and get paid.</p>
+      </div>
+      <div class="card">
+        <span class="rune">IV</span>
+        <h3>You can always leave</h3>
+        <p>Burn your $TUCK into the vault, take your pro-rata slice of the stock. No roster needed, no minimum — a claim on the box is property.</p>
+      </div>
+      <div class="card">
+        <span class="rune">V</span>
+        <h3>Deserters feed the camp</h3>
+        <p>Leave before 2066 and the Sheriff keeps 10% of your slice — and it stays in the box for everyone still holding.</p>
+      </div>
+    </div>
+
+    <div class="lab" style="margin-top:2.5rem">
+      <div class="lab-head">
+        <h3>Where every taxed trade goes</h3>
+        <span class="badge">Wage &amp; pension</span>
+      </div>
+      <div class="flow">
+        <div class="flow-row">
+          <span class="flow-label">Wages<small>paid to the roster, no burn</small></span>
+          <span class="flow-bar"><i style="width:20%;background:linear-gradient(90deg,#5f9c4e,#3f7233)"></i></span>
+          <span class="flow-pct">20%</span>
+        </div>
+        <div class="flow-row">
+          <span class="flow-label">Strongbox<small>permanent backing, never withdrawn</small></span>
+          <span class="flow-bar"><i style="width:80%;background:linear-gradient(90deg,var(--gold),#a67f22)"></i></span>
+          <span class="flow-pct">80%</span>
+        </div>
+      </div>
+      <p class="demo-note">Two reasons to be here instead of one: the wage is why you hold today, the strongbox is why you stay. Everything a deserter leaves behind — their forfeited wages, their Sheriff's cut — falls into the strongbox and raises the backing for whoever is still standing.</p>
+    </div>
+
+    <p class="quote">"Cash Cat found the name. Little John brought the muscle. Tuck keeps the gold."</p>
+  </div>
+</section>
+
+<!-- ══ RAID DIAL ══ -->
+<section id="raid">
+  <div class="wrap">
+    <div class="eyebrow">Interactive · the raid</div>
+    <h2>The haul isn't a race. It's a rank.</h2>
+    <p class="lede">Once a day, someone has to call <code>raid()</code> to pull the fees out of Pons — and they keep a scout's share for the gas. Make that first-come-first-served and one bot wins it every single day forever. So the right to lead the raid opens by seniority. Drag the dial.</p>
+
+    <div class="lab">
+      <div class="lab-head">
+        <h3>The daily raid window</h3>
+        <span class="badge" id="dialTime">Hour 00:00</span>
+      </div>
+      <div class="dial-wrap">
+        <svg class="dial" viewBox="0 0 300 300" id="dial" aria-label="24 hour raid window dial">
+          <circle cx="150" cy="150" r="128" fill="#0d150c" stroke="#26331f" stroke-width="1.5"/>
+          <!-- arcs: 0-8 veteran, 8-16 merry, 16-24 open -->
+          <path id="arcVet"   fill="none" stroke="#e8b84b" stroke-width="20" stroke-linecap="butt"/>
+          <path id="arcMerry" fill="none" stroke="#5f9c4e" stroke-width="20" stroke-linecap="butt"/>
+          <path id="arcOpen"  fill="none" stroke="#3d4a36" stroke-width="20" stroke-linecap="butt"/>
+          <circle cx="150" cy="150" r="96" fill="#0a0f0a" stroke="#26331f" stroke-width="1"/>
+          <g class="hand" id="hand">
+            <line x1="150" y1="150" x2="150" y2="46" stroke="#e8e2c8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="150" cy="46" r="5" fill="#e8e2c8"/>
+          </g>
+          <circle cx="150" cy="150" r="7" fill="#e8b84b" stroke="#0a0f0a" stroke-width="2"/>
+          <text x="150" y="118" text-anchor="middle" fill="#5d6b58" font-size="10" font-family="Inter,sans-serif" letter-spacing="2.5">WHO MAY RAID</text>
+          <text x="150" y="150" text-anchor="middle" fill="#eef4e6" font-size="19" font-family="Cinzel,serif" font-weight="700" id="dialWho">VETERANS</text>
+          <text x="150" y="176" text-anchor="middle" fill="#e8b84b" font-size="15" font-family="Cinzel,serif" font-weight="700" id="dialShare">0.50% share</text>
+        </svg>
+
+        <div>
+          <div class="ctrl">
+            <label for="hourSlider"><span>Hours since the window opened</span><span class="v" id="hourLabel">0h</span></label>
+            <input type="range" id="hourSlider" min="0" max="23.9" step="0.1" value="0">
+          </div>
+          <div class="window-list">
+            <div class="wrow" id="rowVet">
+              <img class="rank" src="art/rank-veteran.png" alt="" width="46" height="46" loading="lazy">
+              <span class="txt"><b>Veterans</b><small>Mustered 30+ days · hours 0–8</small></span>
+              <span class="share">0.50%</span>
+            </div>
+            <div class="wrow" id="rowMerry">
+              <img class="rank" src="art/rank-merryman.png" alt="" width="46" height="46" loading="lazy">
+              <span class="txt"><b>Merry Men</b><small>Mustered 7+ days · hours 8–16</small></span>
+              <span class="share">0.25%</span>
+            </div>
+            <div class="wrow" id="rowOpen">
+              <img class="rank" src="art/rank-stranger.png" alt="" width="46" height="46" loading="lazy">
+              <span class="txt"><b>Anyone at all</b><small>Hours 16–24 · so fees never strand</small></span>
+              <span class="share">0.10%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">Ten wallets don't beat one: the cooldown is global, so only one scout is paid per day — and each wallet must hold the muster minimum on its own and serve its own time. Sell a single wei below what you mustered with and your rank resets to zero.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SHERIFF CALC ══ -->
+<section id="sheriff">
+  <div class="wrap">
+    <div class="eyebrow">Interactive · the exit</div>
+    <h2>What the Sheriff takes</h2>
+    <p class="lede">You can leave whenever you like — that's the point of a floor. But until 1 January 2066 the Sheriff keeps a tenth of your slice, and it stays in the box for whoever is still standing.</p>
+
+    <div class="lab">
+      <div class="lab-head">
+        <h3>Split the loot</h3>
+        <span class="badge">Illustrative</span>
+      </div>
+
+      <div class="ctrl">
+        <label for="stackSlider"><span>Your stack</span><span class="v" id="stackLabel">10,000,000 TUCK</span></label>
+        <input type="range" id="stackSlider" min="1" max="100" step="1" value="10">
+      </div>
+      <div class="ctrl">
+        <label for="boxSlider"><span>Stock in the strongbox</span><span class="v" id="boxLabel">$250,000</span></label>
+        <input type="range" id="boxSlider" min="10" max="2000" step="10" value="250">
+      </div>
+      <div class="ctrl">
+        <label for="yearSlider"><span>The year you walk away</span><span class="v" id="yearLabel">2026</span></label>
+        <input type="range" id="yearSlider" min="2026" max="2070" step="1" value="2026">
+      </div>
+
+      <div class="readout">
+        <div><b>Your share</b><div class="num gold" id="outShare">$0</div></div>
+        <div><b>You keep</b><div class="num keep" id="outKeep">$0</div></div>
+        <div><b>Sheriff keeps</b><div class="num lose" id="outCut">$0</div></div>
+        <div><b>Backing per 1M</b><div class="num" id="outPer">$0</div></div>
+      </div>
+
+      <div class="bar">
+        <span class="b-keep" id="barKeep" style="width:90%">you keep 90%</span>
+        <span class="b-lose" id="barLose" style="width:10%">10%</span>
+      </div>
+      <p class="demo-note" id="sheriffNote">Before 2066 · the forfeited tenth never leaves the box — it raises the backing for everyone who stayed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COUNTDOWN ══ -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Until the Sheriff sleeps</div>
+    <h2>1 January 2066</h2>
+    <p class="lede">A thousand years after Hastings. On that day the cut goes to zero and the box opens freely, forever.</p>
+    <div class="clock">
+      <div><div class="num" id="cdD">—</div><b>Days</b></div>
+      <div><div class="num" id="cdH">—</div><b>Hours</b></div>
+      <div><div class="num" id="cdM">—</div><b>Minutes</b></div>
+      <div><div class="num" id="cdS">—</div><b>Seconds</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FACTS ══ -->
+<section id="facts">
+  <div class="wrap">
+    <div class="eyebrow">What you can verify</div>
+    <h2>The boring part, in full</h2>
+    <div class="facts">
+      <div class="fact"><span class="tickmark">✓</span><span>Supply is fixed at launch by Pons. There is no mint function anywhere.</span></div>
+      <div class="fact"><span class="tickmark">✓</span><span>Liquidity graduates into a permanently locked Uniswap v4 pool. Nobody can pull it — not the creator, not Pons.</span></div>
+      <div class="fact"><span class="tickmark">✓</span><span>The vault contract has no owner, no admin role, no pause, no upgrade path and no rescue function. Read it.</span></div>
+      <div class="fact"><span class="tickmark">✓</span><span>Creator fees are pointed at the vault address, not a personal wallet. Every haul is an on-chain event.</span></div>
+      <div class="fact"><span class="tickmark">✓</span><span>If the launchpad integration ever breaks, holder claims are unaffected — the vault values its treasury by its own balance.</span></div>
+    </div>
+
+    <div class="addr">
+      <div><span>Token</span><span class="pending">not yet deployed</span></div>
+      <div><span>TuckVault</span><span class="pending">not yet deployed</span></div>
+      <div><span>Pool</span><span class="pending">Uniswap v4 · TUCK / tokenized SPY</span></div>
+      <div><span>Chain</span>Robinhood Chain</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>This is a memecoin.</strong> It is a community project inspired by Robin Hood folklore and is not affiliated with, endorsed by, or connected to Robinhood Markets, Inc., any brokerage, or any index provider. Nothing here is investment, financial, tax or legal advice, and none of it is a pension, a fund, or a security offering. Tokenized stocks may be unavailable or restricted where you live. The contracts are unaudited at time of writing. Assume you can lose everything, because you can.</p>
+    <p style="margin-top:1rem">Built in the open · <a href="#top">back to top</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var SUPPLY = 1000e6; // Pons mints exactly one billion, always
+  var UNLOCK = Date.UTC(2066, 0, 1);
+  var fmt0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+  var fmt2 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  var money = function (n) {
+    if (n >= 1e6) return "$" + fmt2.format(n / 1e6) + "M";
+    if (n >= 1e3) return "$" + fmt0.format(n);
+    return "$" + fmt2.format(n);
+  };
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* keep the range track fill in sync with the thumb */
+  function paint(el) {
+    var pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+    el.style.setProperty("--pct", pct + "%");
+  }
+
+  /* ── raid dial ────────────────────────────────────────── */
+  var TIERS = [
+    { until: 8,  who: "VETERANS",   share: "0.50%", row: "rowVet" },
+    { until: 16, who: "MERRY MEN",  share: "0.25%", row: "rowMerry" },
+    { until: 24, who: "ANYONE",     share: "0.10%", row: "rowOpen" }
+  ];
+
+  function arc(fromHour, toHour, r) {
+    var a0 = (fromHour / 24) * 2 * Math.PI - Math.PI / 2;
+    var a1 = (toHour / 24) * 2 * Math.PI - Math.PI / 2;
+    var x0 = 150 + r * Math.cos(a0), y0 = 150 + r * Math.sin(a0);
+    var x1 = 150 + r * Math.cos(a1), y1 = 150 + r * Math.sin(a1);
+    var large = toHour - fromHour > 12 ? 1 : 0;
+    return "M" + x0 + " " + y0 + " A" + r + " " + r + " 0 " + large + " 1 " + x1 + " " + y1;
+  }
+
+  var dialReady = $("arcVet");
+  if (dialReady) {
+    $("arcVet").setAttribute("d", arc(0, 8, 112));
+    $("arcMerry").setAttribute("d", arc(8, 16, 112));
+    $("arcOpen").setAttribute("d", arc(16, 24, 112));
+  }
+
+  function renderDial(h) {
+    var tier = TIERS[0];
+    for (var i = 0; i < TIERS.length; i++) { if (h < TIERS[i].until) { tier = TIERS[i]; break; } }
+    $("hand").style.transform = "rotate(" + (h / 24) * 360 + "deg)";
+    $("dialWho").textContent = tier.who;
+    $("dialShare").textContent = tier.share + " share";
+    var hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+    $("dialTime").textContent = "Hour " + (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+    $("hourLabel").textContent = fmt2.format(h) + "h";
+    TIERS.forEach(function (t) {
+      $(t.row).classList.toggle("on", t.row === tier.row);
+    });
+  }
+
+  var hourSlider = $("hourSlider");
+  if (hourSlider) {
+    hourSlider.addEventListener("input", function () {
+      paint(hourSlider);
+      renderDial(parseFloat(hourSlider.value));
+    });
+    paint(hourSlider);
+    renderDial(0);
+  }
+
+  /* ── sheriff calculator ───────────────────────────────── */
+  var stackSlider = $("stackSlider"), boxSlider = $("boxSlider"), yearSlider = $("yearSlider");
+
+  function renderCalc() {
+    var stackM = parseFloat(stackSlider.value);          // millions of TUCK
+    var box = parseFloat(boxSlider.value) * 1000;        // dollars in the strongbox
+    var year = parseInt(yearSlider.value, 10);
+    var early = year < 2066;
+
+    var stack = stackM * 1e6;
+    var share = box * (stack / SUPPLY);
+    var cut = early ? share * 0.10 : 0;
+    var keep = share - cut;
+
+    $("stackLabel").textContent = fmt0.format(stack) + " TUCK";
+    $("boxLabel").textContent = money(box);
+    $("yearLabel").textContent = year;
+    $("outShare").textContent = money(share);
+    $("outKeep").textContent = money(keep);
+    $("outCut").textContent = money(cut);
+    $("outPer").textContent = money((box / SUPPLY) * 1e6);
+
+    var keepPct = early ? 90 : 100;
+    $("barKeep").style.width = keepPct + "%";
+    $("barLose").style.width = (100 - keepPct) + "%";
+    $("barKeep").textContent = "you keep " + keepPct + "%";
+    $("barLose").textContent = early ? "10%" : "";
+    $("sheriffNote").textContent = early
+      ? "Before 2066 · the forfeited tenth never leaves the box — it raises the backing for everyone who stayed."
+      : "After 1 January 2066 · the Sheriff is asleep. You take the whole slice.";
+  }
+
+  if (stackSlider) {
+    [stackSlider, boxSlider, yearSlider].forEach(function (el) {
+      el.addEventListener("input", function () { paint(el); renderCalc(); });
+      paint(el);
+    });
+    renderCalc();
+  }
+
+  /* ── countdown ────────────────────────────────────────── */
+  function tick() {
+    var ms = UNLOCK - Date.now();
+    if (ms < 0) ms = 0;
+    var s = Math.floor(ms / 1000);
+    var d = Math.floor(s / 86400);
+    var h = Math.floor((s % 86400) / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var sec = s % 60;
+    $("cdD").textContent = fmt0.format(d);
+    $("cdH").textContent = h < 10 ? "0" + h : h;
+    $("cdM").textContent = m < 10 ? "0" + m : m;
+    $("cdS").textContent = sec < 10 ? "0" + sec : sec;
+    var yl = $("yearsLeft");
+    if (yl) yl.textContent = fmt0.format(Math.floor(d / 365.25));
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
