@@ -8,6 +8,9 @@ build/
 # 15 MB Originalbilder — gehören nicht ins Repo, liegen lokal
 site/art/originals/
 
+# NFT-Ausgabe ist reproduzierbar: node nft/generate.js
+nft/out/
+
 # niemals committen
 .env
 .env.*
