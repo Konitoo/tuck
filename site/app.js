@@ -18,13 +18,16 @@
     vault: null, // "0x…" TuckVault
     tuck: null, // "0x…" the Pons-launched token
     loot: null, // "0x…" the tokenized stock it is paired against
-    chainId: null, // e.g. "0x…" Robinhood Chain id, hex
+    chainId: "0x1237", // 4663 — Robinhood Chain mainnet
     chainName: "Robinhood Chain",
     lootSymbol: "SPY",
     // Public JSON-RPC endpoint. Without it the page can only read the chain
     // through a connected wallet; with it, anyone can look up any address
     // without connecting anything.
-    rpc: null, // "https://…"
+    // Robinhood's own public endpoint is rate limited and documented for
+    // wallets and quick tests, not production traffic — swap in a dedicated
+    // Alchemy/QuickNode URL before the launch gets busy.
+    rpc: "https://rpc.mainnet.chain.robinhood.com",
   };
 
   var SEL = {
